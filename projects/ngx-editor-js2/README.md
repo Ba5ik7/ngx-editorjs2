@@ -83,6 +83,44 @@ import { NgxEditorJs2Component } from '@tmdjr/ngx-editor-js2';
 - Implementation found in the [Demo Src](https://github.com/Ba5ik7/ngx-editor-js2-blocks/blob/main/projects/demo/src/app/app.component.ts)
 
 
+## Rendering saved documents
+
+Import `NgxEditorJs2ViewerComponent` into a standalone component to render the
+same `NgxEditorJsBlock` records emitted by the editor, without authoring controls.
+
+```html
+<ngx-editor-js2-viewer [blocks]="savedBlocks"></ngx-editor-js2-viewer>
+```
+
+The viewer renders in ascending `sortIndex` order without modifying your records.
+Records with invalid sort indices appear last; duplicate or missing block IDs
+do not hide content. Use a new array when updating the document. Header and
+Paragraph clients are built in and use Angular's HTML sanitization. They are
+also exported individually as `HeaderBlockClientComponent` and
+`ParagraphBlockClientComponent`.
+
+To render an add-on, import its standalone **client** component in your app and
+register it under the `componentInstanceName` stored in the editor's records.
+For example, with your image add-on's client imported as `ImageClient`:
+
+```ts
+import type { NgxEditorJsBlockClients } from '@tmdjr/ngx-editor-js2';
+
+readonly blockClients: NgxEditorJsBlockClients = {
+  NgxEditorJs2ImageComponent: ImageClient,
+};
+```
+
+```html
+<ngx-editor-js2-viewer [blocks]="savedBlocks" [customClients]="blockClients"></ngx-editor-js2-viewer>
+```
+
+The viewer binds `dataClean` to the client's `value` input as-is (including JSON
+strings), and binds the optional `savedAction` to its `savedAction` input. Clients
+are responsible for safely rendering their own values. Unregistered block types
+and non-string block content display a text placeholder instead of the raw
+value. Custom mappings do not replace the built-ins.
+
 ## API
 ### **Inputs**
 | Property      | Type                        | Description |

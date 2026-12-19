@@ -18,6 +18,10 @@ export interface NgxEditorJsBlock {
   dataClean: string;
   savedAction?: string;
 }
+
+/** Maps saved componentInstanceName values to standalone clients with value and savedAction inputs. */
+export type NgxEditorJsBlockClients = Readonly<Record<string, Type<unknown>>>;
+
 export interface NgxEditorJsBlockWithComponent extends NgxEditorJsBlock {
   component: Type<BlockComponent>;
   autofocus?: boolean;
