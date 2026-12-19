@@ -35,6 +35,32 @@ ng add @tmdjr/ngx-editor-js2
 
 This command will prompt you to select optional blocks and will handle the installation, configuration updates to `angular.json`, global styles, and your application's configuration (`app.config.ts`).
 
+### Material icon fonts
+
+Editor toolbar icons use the host application's Angular Material icon font. If your app already loads Material Icons and uses Angular Material's default configuration, no change is needed.
+
+To use Material Symbols Outlined, as the standalone demo and Ngx-Workshop do, load the font in your app's `index.html`:
+
+```html
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+```
+
+Set the font as the default for `MatIcon` in your app's providers:
+
+```ts
+import { inject, provideAppInitializer } from '@angular/core';
+import { MatIconRegistry } from '@angular/material/icon';
+
+// Add to app.config.ts providers:
+provideAppInitializer(() => {
+  inject(MatIconRegistry).setDefaultFontSetClass(
+    'material-symbols-outlined',
+    'mat-ligature-font'
+  );
+});
+```
+
+Skip this setup if your host already configures the font. The library neither loads a font nor changes the app's default.
 
 ## Usage
 Import the Component into your Angular Standalone Component:

@@ -1,5 +1,6 @@
 import { Component, input, signal, Type } from '@angular/core';
 import { MatRipple } from '@angular/material/core';
+import { MatIcon } from '@angular/material/icon';
 import { CdkDragHandle } from '@angular/cdk/drag-drop';
 import { OverlayModule } from '@angular/cdk/overlay';
 import { ToolbarBlockOptionsComponent } from './toolbar-block-options.component';
@@ -18,6 +19,7 @@ import {
   selector: 'toolbar',
   imports: [
     CdkDragHandle,
+    MatIcon,
     MatRipple,
     OverlayModule,
     ToolbarBlockOptionsComponent,
@@ -32,7 +34,7 @@ import {
         matRipple
         (click)="openBlocksList()"
       >
-        <span class="material-icons">add</span>
+        <mat-icon>add</mat-icon>
       </div>
       <div
         class="toolbar-buttons"
@@ -42,7 +44,7 @@ import {
         matRipple
         (click)="openBlockOptionList()"
       >
-        <span class="material-icons">drag_indicator</span>
+        <mat-icon>drag_indicator</mat-icon>
       </div>
     </div>
 
