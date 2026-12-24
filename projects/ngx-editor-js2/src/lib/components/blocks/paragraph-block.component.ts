@@ -4,13 +4,9 @@ import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { AutofocusDirective } from '../../directives/autofocus.directive';
 import { ToolbarFabDirective } from '../../directives/toolbar-fab.directive';
 import { CleanPasteDataDirective } from '../../directives/clean-paste-data.directive';
-import {
-  BlockComponent,
-  BlockOptionAction,
-} from '../../ngx-editor-js2.interface';
+import { BlockComponent, BlockOptionAction } from '../../ngx-editor-js2.interface';
 import { NgClass } from '@angular/common';
 import { CdkDrag } from '@angular/cdk/drag-drop';
-
 
 @Component({
   selector: 'paragraph-block',
@@ -41,32 +37,7 @@ import { CdkDrag } from '@angular/cdk/drag-drop';
       ></p>
     </ng-container>
   `,
-  styles: [
-    `
-      :host {
-        display: block;
-        position: relative;
-        .small {
-          font: var(--mat-sys-body-small);
-        }
-        .medium {
-          font: var(--mat-sys-body-medium);
-        }
-        .large {
-          font: var(--mat-sys-body-large);
-        }
-        .title-small {
-          font: var(--mat-sys-title-small);
-        }
-        .title-medium {
-          font: var(--mat-sys-title-medium);
-        }
-        .title-large {
-          font: var(--mat-sys-title-large);
-        }
-      }
-    `,
-  ],
+  styleUrl: './paragraph.css',
 })
 export class ParagraphBlockComponent implements BlockComponent {
   sortIndex = input<number>(0);

@@ -1,16 +1,8 @@
 import { Component, inject, input, output } from '@angular/core';
 import { EditorJsComponent } from './components/editor-js.component';
 import { AsyncPipe } from '@angular/common';
-import {
-  combineLatest,
-  debounceTime,
-  firstValueFrom,
-  fromEvent,
-  Observable,
-  switchMap,
-  tap,
-} from 'rxjs';
-import { ToolFabService } from './services/tool-fab.service';
+import { combineLatest, debounceTime, fromEvent, Observable, switchMap, tap } from 'rxjs';
+
 import { NgxEditorJsBlock } from './ngx-editor-js2.interface';
 import { ToolbarInlineService } from './services/toolbar-inline.service';
 import { EditorJsService } from './services/editor-js.service';
@@ -20,25 +12,29 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 @Component({
   selector: 'ngx-editor-js2',
   imports: [EditorJsComponent, AsyncPipe],
+  styles: ':host { display:block; min-width:0; }',
   template: `
-    <editor-js
-      [blocks]="blocks()"
-      [bootstrapEditorJs]="bootstrapEditorJs$ | async"
-    ></editor-js>
+    <editor-js [blocks]="blocks()" [bootstrapEditorJs]="bootstrapEditorJs$ | async"></editor-js>
   `,
 })
 export class NgxEditorJs2Component {
-  inlineToolbarSerivce = inject(ToolbarInlineService);
+  inlineToolbarService = inject(ToolbarInlineService);
   editorJsService = inject(EditorJsService);
   ngxEditorJs2Service = inject(NgxEditorJs2Service);
 
   constructor() {
-    this.editorJsService.formGroup.valueChanges.pipe(
-      takeUntilDestroyed(),
-      debounceTime(500),
-      switchMap(() => this.editorJsService.getBlocks$()),
-      tap((blocks) => this.formChanged.emit(blocks)),
-    ).subscribe();
+    this.editorJsService.formGroup.valueChanges
+      .pipe(
+        debounceTime(500),
+        switchMap(() => this.editorJsService.getBlocks$()),
+        tap((blocks) => this.formChanged.emit(blocks)),
+        takeUntilDestroyed()
+      )
+      .subscribe();
+  }
+
+  ngOnDestroy() {
+    this.inlineToolbarService.close();
   }
 
   blocks = input<NgxEditorJsBlock[]>([]);
@@ -53,15 +49,11 @@ export class NgxEditorJs2Component {
   // Tells the parent component when the form has changed
   formChanged = output<NgxEditorJsBlock[]>();
 
-
   bootstrapEditorJs$ = combineLatest([
-    inject(ToolFabService).toolbarComponentRef$,
     this.ngxEditorJs2Service.loadBlocks$,
     fromEvent(document, 'selectionchange').pipe(
       debounceTime(200),
-      switchMap((event) =>
-        this.inlineToolbarSerivce.determineToDisplayInlineToolbarBlock(event)
-      )
-    )
+      switchMap((event) => this.inlineToolbarService.determineToDisplayInlineToolbarBlock(event))
+    ),
   ]);
 }

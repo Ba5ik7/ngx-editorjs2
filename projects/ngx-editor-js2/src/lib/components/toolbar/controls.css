@@ -1,0 +1,69 @@
+:host {
+  display: block;
+  min-width: 0;
+  color: var(--ngx-color-text, #152340);
+  font: 600 15px/1.35 var(--ngx-font-body, system-ui, sans-serif);
+  --border: var(--ngx-rule-width, 1px) solid var(--ngx-color-border, #dadddc);
+  --radius: var(--ngx-radius, 10px);
+  --link: var(--ngx-color-secondary, #2148bd);
+  --surface: var(--ngx-color-surface, #fff);
+}
+* {
+  box-sizing: border-box;
+}
+button,
+select,
+input {
+  color: inherit;
+  font: inherit;
+  background: none;
+  border: 0;
+  min-width: 0;
+}
+button,
+select {
+  cursor: pointer;
+  border-radius: var(--radius);
+}
+button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  padding: 6px;
+  min-height: 36px;
+  min-width: 36px;
+  gap: 8px;
+}
+mat-icon {
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+button:enabled:hover,
+button[aria-pressed='true'],
+button:focus-visible {
+  background: var(--ngx-color-tint, #e4ebfc);
+  color: var(--ngx-color-text, #152340);
+}
+:host-context([data-ngx-theme='rewind-dark'])
+  button:is(:enabled:hover, [aria-pressed='true'], :focus-visible) {
+  color: var(--ngx-color-deep, #201749);
+}
+:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 1px;
+}
+.popup {
+  background: var(--ngx-color-surface-high, #fff);
+  border: var(--ngx-rule-width, 1px) solid var(--ngx-color-outline, #67728a);
+  box-shadow: 0 4px 12px #15234022;
+  border-radius: var(--radius);
+}
+:host-context([data-ngx-theme^='rewind']) .popup {
+  box-shadow: var(--ngx-depth);
+}

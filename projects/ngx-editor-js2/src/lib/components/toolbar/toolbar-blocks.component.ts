@@ -1,109 +1,144 @@
-import { AsyncPipe } from '@angular/common';
-import { Component, input, output, Type } from '@angular/core';
-import { toObservable } from '@angular/core/rxjs-interop';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { MatRipple } from '@angular/material/core';
-import { MatFormField, MatLabel } from '@angular/material/form-field';
-import { MatInput } from '@angular/material/input';
-import { MatList, MatListItem } from '@angular/material/list';
-import { combineLatest, map, startWith } from 'rxjs';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  ElementRef,
+  input,
+  output,
+  signal,
+  Type,
+  viewChild,
+} from '@angular/core';
+import { MatIcon } from '@angular/material/icon';
+import { A11yModule } from '@angular/cdk/a11y';
 import { BlockComponent, SupportedBlock } from '../../ngx-editor-js2.interface';
+import { describeBlock } from './block-labels';
 
 @Component({
   selector: 'toolbar-blocks',
-  imports: [
-    MatFormField,
-    MatInput,
-    MatList,
-    MatListItem,
-    MatRipple,
-    MatLabel,
-    ReactiveFormsModule,
-    AsyncPipe,
-  ],
+  imports: [MatIcon, A11yModule],
+  styleUrl: './controls.css',
   template: `
-    <div class="block-list-container">
-      <mat-form-field appearance="fill" color="accent">
-        <mat-label>Filter</mat-label>
+    <section role="dialog" aria-label="Insert block" cdkTrapFocus class="popup">
+      <header>
+        <mat-icon>search</mat-icon>
         <input
-          class="filter-text"
-          matInput
-          [formControl]="blockCtrl"
-          [autofocus]="true"
+          #search
+          placeholder="Filter blocks"
+          aria-label="Filter blocks"
+          (input)="query.set(search.value)"
+          (keydown.enter)="chooseFirst($event)"
         />
-      </mat-form-field>
-      @if(filteredBlocks$ | async; as filteredBlocks) {
-      <mat-list class="block-list-panel">
-        @if (filteredBlocks.length <= 0) {
-        <mat-list-item matRipple mat-list-item> No Results </mat-list-item>
-        } @else { @for(block of filteredBlocks; track $index) {
-        <mat-list-item matRipple mat-list-item (click)="addBlock(block)">
-          {{ block.name }}
-        </mat-list-item>
-        } }
-      </mat-list>
-      }
-    </div>
+        <button type="button" aria-label="Close block picker" (click)="close.emit()">
+          <mat-icon>close</mat-icon>
+        </button>
+      </header>
+      <div class="grid">
+        @for (block of matches(); track block.componentInstanceName) {
+          <button type="button" (click)="addBlockEmitter.emit(block.component)">
+            <mat-icon>{{ block.icon }}</mat-icon
+            >{{ block.label }}
+          </button>
+        } @empty {
+          <p role="status">No matching blocks</p>
+        }
+      </div>
+    </section>
   `,
-  styles: [
-    `
-      :host {
-        .mat-mdc-list-base {
-          padding-top: 0px;
-          margin-top: -14px;
-        }
-
-        .block-list-container {
-          border-radius: 4px;
-          background: var(--mat-sys-secondary-container);
-          box-shadow: var(--mat-sys-level5);
-        }
-
-        .block-list-panel {
-          max-width: 280px;
-          max-height: 240px;
-          border-bottom-left-radius: 4px;
-          border-bottom-right-radius: 4px;
-          overflow: auto;
-          color: var(--mat-sys-on-secondary-container);
-        }
-
-        mat-list-item {
-          cursor: pointer;
-          user-select: none;
-          &:hover,
-          &:focus {
-            background: var(--mat-sys-surface-bright);
-          }
-        }
+  styles: `
+    section {
+      width: min(844px, calc(100vw - 32px));
+      max-height: min(480px, 75dvh);
+      overflow: auto;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-bottom: var(--border);
+    }
+    input {
+      flex: 1;
+      font-weight: 400;
+      font-size: 16px;
+    }
+    input::placeholder {
+      color: var(--ngx-color-muted, #45546b);
+    }
+    .grid {
+      padding: 16px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      min-height: 244px;
+      align-content: start;
+    }
+    @media (max-width: 640px) {
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
-    `,
-  ],
+    }
+    @media (max-width: 430px) {
+      .grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    .grid p {
+      grid-column: 1 / -1;
+    }
+    section:has(input:focus) .grid:not(:hover) button:first-child {
+      background: var(--ngx-color-tint, #e4ebfc);
+      color: var(--ngx-color-text, #152340);
+    }
+    :host-context([data-ngx-theme='rewind-dark'])
+      section:has(input:focus)
+      .grid:not(:hover)
+      button:first-child {
+      color: var(--ngx-color-deep, #201749);
+    }
+    section:has(input:focus) .grid:not(:hover) button:first-child mat-icon {
+      color: inherit;
+    }
+    .grid button {
+      justify-content: flex-start;
+      padding: 12px 16px;
+      gap: 16px;
+      min-height: 64px;
+      overflow-wrap: anywhere;
+    }
+    .grid mat-icon {
+      color: var(--link);
+      font-size: 24px;
+      width: 24px;
+      height: 24px;
+    }
+    .grid button:is(:hover, :focus-visible) mat-icon {
+      color: inherit;
+    }
+  `,
 })
 export class ToolbarBlocksComponent {
-  addBlockEmitter = output<Type<BlockComponent>>({ alias: 'addBlock' });
-  supportedBlocks = input<SupportedBlock[]>([]);
-  supportedBlocks$ = toObservable(this.supportedBlocks);
-
-  blockCtrl = new FormControl([]);
-  filter$ = this.blockCtrl.valueChanges.pipe(startWith(''));
-
-  filteredBlocks$ = combineLatest([this.supportedBlocks$, this.filter$]).pipe(
-    map(([blocks, filterString]) => {
-      if (typeof filterString !== 'string') filterString = '';
-      filterString = filterString.replace(/\\/g, '');
-      const pattern = filterString
-        ?.split('')
-        .map((v: string) => `(?=.*${v})`)
-        .join('');
-      const regex = new RegExp(`${pattern}`, 'gi');
-
-      // return blocks.filter(block => regex.exec(block));
-      return blocks.filter((block) => block.name.match(regex));
-    })
-  );
-
-  addBlock(block: SupportedBlock) {
-    this.addBlockEmitter.emit(block?.component);
+  readonly addBlockEmitter = output<Type<BlockComponent>>({ alias: 'addBlock' });
+  readonly close = output<void>();
+  readonly supportedBlocks = input<SupportedBlock[]>([]);
+  readonly query = signal('');
+  private readonly search = viewChild.required<ElementRef<HTMLInputElement>>('search');
+  readonly matches = computed(() => {
+    const term = this.query().trim().toLowerCase();
+    return this.supportedBlocks()
+      .map(describeBlock)
+      .filter((block) =>
+        [block.name, block.label].some((name) => name.toLowerCase().includes(term))
+      )
+      .sort((a, b) => a.rank - b.rank);
+  });
+  constructor() {
+    afterNextRender(() => this.search().nativeElement.focus());
+  }
+  chooseFirst(event: Event) {
+    event.preventDefault();
+    const first = this.matches()[0];
+    if (first) this.addBlockEmitter.emit(first.component);
   }
 }

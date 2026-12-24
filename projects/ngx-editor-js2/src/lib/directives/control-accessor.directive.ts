@@ -3,9 +3,11 @@ import {
   ElementRef,
   forwardRef,
   HostListener,
+  SecurityContext,
   inject,
   input,
 } from '@angular/core';
+import { DomSanitizer } from '@angular/platform-browser';
 import { NG_VALUE_ACCESSOR, ControlValueAccessor } from '@angular/forms';
 
 @Directive({
@@ -19,15 +21,17 @@ import { NG_VALUE_ACCESSOR, ControlValueAccessor } from '@angular/forms';
   ],
 })
 export class ControlAccessorDirective implements ControlValueAccessor {
-  elementRef = inject(ElementRef);
+  private readonly sanitizer = inject(DomSanitizer);
+  readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
 
   defaultValue = input<string>();
 
   onChange: (value: any) => void = () => {};
   onTouched: () => void = () => {};
 
-  writeValue(): void {
-    this.elementRef.nativeElement.innerHTML = this.defaultValue() || '';
+  writeValue(value: string | null): void {
+    this.elementRef.nativeElement.innerHTML =
+      this.sanitizer.sanitize(SecurityContext.HTML, value ?? this.defaultValue() ?? '') ?? '';
   }
 
   registerOnChange(fn: any): void {

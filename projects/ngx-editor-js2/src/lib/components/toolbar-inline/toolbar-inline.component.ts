@@ -1,141 +1,150 @@
-import {
-  Component,
-  EventEmitter,
-  inject,
-  input,
-  Input,
-  Output,
-  Renderer2,
-  signal,
-} from '@angular/core';
+import { Component, EventEmitter, input, Output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatIconModule } from '@angular/material/icon';
-import { MatListModule } from '@angular/material/list';
+import { MatIcon } from '@angular/material/icon';
 
 @Component({
   selector: 'toolbar-inline',
-  imports: [MatListModule, MatIconModule, FormsModule],
+  imports: [MatIcon, FormsModule],
+  styleUrl: '../toolbar/controls.css',
   template: `
-    <div class="panel">
-      @for (item of options; track $index) {
-      <div class="inline-option" (click)="addInlineTag(item.action)">
-        <mat-icon>{{ item.icon }}</mat-icon>
+    @if (showURLInputField()) {
+      <form class="popup" (ngSubmit)="applyLink()">
+        <label
+          >Link URL<input type="text" name="url" placeholder="https://" [(ngModel)]="url"
+        /></label>
+        <button type="submit" [disabled]="!validLink()">Apply</button>
+        <button type="button" (click)="run('unlink')">Remove</button>
+      </form>
+    } @else {
+      <div
+        class="popup"
+        role="group"
+        aria-label="Format selection"
+        (mousedown)="$event.preventDefault()"
+      >
+        @for (item of options; track item[0]) {
+          <button
+            type="button"
+            [title]="item[2]"
+            [attr.aria-label]="item[2]"
+            [attr.aria-pressed]="active(item[0])"
+            (click)="run(item[0])"
+          >
+            <mat-icon>{{ item[1] }}</mat-icon>
+          </button>
+        }
       </div>
-      }
-      <div class="inline-option" (click)="addClassTag('code', 'inline-code')">
-        <mat-icon>code</mat-icon>
-      </div>
-      <div class="inline-option" (click)="openUrlInput()">
-        <mat-icon>insert_link</mat-icon>
-      </div>
-      <div class="inline-option" (click)="clearTags()">
-        <mat-icon>format_clear</mat-icon>
-      </div>
-    </div>
-
-    @if(showURLInputField()) {
-    <div class="panel">
-      <input
-        type="text"
-        placeholder="Enter URL"
-        class="block-option-input"
-        [(ngModel)]="url"
-      />
-      <div class="inline-option" (click)="createLink()">
-        <mat-icon>add</mat-icon>
-      </div>
-    </div>
     }
   `,
-  styles: [
-    `
-      :host {
-        color: var(--mat-sys-on-secondary);
-        background: var(--mat-sys-secondary);
-        box-shadow: var(--mat-sys-level5);
-        border-radius: 8px;
-        .panel {
-          display: flex;
-          width: 230px;
-          flex-wrap: wrap;
-          gap: 1px;
-        }
-        .inline-option {
-          cursor: pointer;
-          width: 32px;
-          height: 32px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-        }
-        .block-option-input {
-          width: 197px;
-          height: 32px;
-          border: none;
-          outline: none;
-          color: var(--mat-sys-on-secondary);
-          background-color: transparent;
-          box-sizing: border-box;
-        }
-      }
-    `,
-  ],
+  styles: `
+    .popup {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      max-width: calc(100vw - 24px);
+      align-items: center;
+      padding: 5px 10px;
+    }
+    div.popup {
+      width: 430px;
+      gap: clamp(2px, 1vw, 16px);
+    }
+    div button {
+      flex: auto;
+    }
+    label {
+      display: grid;
+      flex: 1 1 320px;
+      font-size: 13px;
+      min-width: 0;
+    }
+    input {
+      font-size: 16px;
+      font-weight: 400;
+      padding: 4px;
+    }
+    form button {
+      padding-inline: 20px;
+      border: var(--border);
+      color: var(--link);
+    }
+    button[type='submit'] {
+      background: var(--ngx-color-action, #2249ca);
+      color: var(--ngx-color-on-action, #fff);
+      box-shadow: var(--ngx-depth);
+    }
+  `,
 })
 export class ToolbarInlineComponent {
-  // @Input() selection!: Selection;
-  selection = input.required<Selection>();
-  @Output('closeOverlay') closeOverlayEmitter = new EventEmitter();
-
-  renderer = inject(Renderer2);
-
+  readonly selection = input.required<Selection>();
+  @Output('closeOverlay') closeOverlayEmitter = new EventEmitter<void>();
+  readonly showURLInputField = signal(false);
+  private range?: Range;
   url = '';
-  showURLInputField = signal(false);
-  savedRanges: Range[] = [];
-  options = [
-    { icon: 'format_bold', action: 'bold' },
-    { icon: 'format_italic', action: 'italic' },
-    { icon: 'format_underlined', action: 'underline' },
-    { icon: 'strikethrough_s', action: 'strikethrough' },
-    { icon: 'format_list_bulleted', action: 'insertUnorderedList' },
-    { icon: 'format_list_numbered', action: 'insertOrderedList' },
-    { icon: 'highlight', action: 'highlightColor' },
-    { icon: 'format_align_left', action: 'justifyLeft' },
-    { icon: 'format_align_center', action: 'justifyCenter' },
-    { icon: 'format_align_right', action: 'justifyRight' },
-    { icon: 'format_align_justify', action: 'justifyFull' },
+  readonly options = [
+    ['bold', 'format_bold', 'Bold'],
+    ['italic', 'format_italic', 'Italic'],
+    ['underline', 'format_underlined', 'Underline'],
+    ['strikeThrough', 'strikethrough_s', 'Strikethrough'],
+    ['mark', 'format_color_fill', 'Highlight'],
+    ['link', 'link', 'Link'],
+    ['code', 'code', 'Inline code'],
+    ['removeFormat', 'format_clear', 'Clear formatting'],
   ];
 
-  addInlineTag(tag: string) {
-    // https://stackoverflow.com/questions/60581285/execcommand-is-now-obsolete-whats-the-alternative
-    document.execCommand(tag);
-    this.closeOverlayEmitter.emit();
+  validLink() {
+    return /^(https?:\/\/|mailto:|tel:|\/|#|\.\.?\/)/i.test(this.url.trim());
+  }
+  applyLink() {
+    if (this.validLink()) this.run('createLink');
   }
 
-  addClassTag(tag: string, className: string) {
-    const range = this.selection().getRangeAt(0);
-    const element = this.renderer.createElement(tag);
-    element.className = className ?? '';
-    element.innerHTML = range.toString();
-    range.deleteContents();
-    range.insertNode(element);
-    this.closeOverlayEmitter.emit();
+  private parent(range: Range) {
+    const node = range.commonAncestorContainer;
+    return node instanceof Element ? node : node.parentElement;
+  }
+  active(command: string) {
+    const selection = this.selection();
+    if (!selection.rangeCount) return false;
+    if (['link', 'code', 'mark'].includes(command)) {
+      return !!this.parent(selection.getRangeAt(0))?.closest(command === 'link' ? 'a' : command);
+    }
+    return document.queryCommandState?.(command) ?? false;
   }
 
-  clearTags() {
-    document.execCommand('removeFormat');
-    document.execCommand('unlink');
-    this.closeOverlayEmitter.emit();
-  }
-
-  openUrlInput() {
-    this.savedRanges.push(this.selection().getRangeAt(0));
-    this.showURLInputField.set(true);
-  }
-
-  createLink() {
-    this.selection().removeAllRanges();
-    this.selection().addRange(this.savedRanges.pop()!);
-    document.execCommand('createLink', false, this.url);
+  run(command: string) {
+    const selection = this.selection();
+    const range = this.range ?? selection.getRangeAt(0).cloneRange();
+    const parent = this.parent(range);
+    const editor = parent?.closest<HTMLElement>('[contenteditable]');
+    if (!editor) return;
+    if (command === 'link') {
+      this.range = range;
+      this.url = parent?.closest('a')?.getAttribute('href') ?? '';
+      this.showURLInputField.set(true);
+      return;
+    }
+    editor.focus();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    if (command === 'mark' || command === 'code') {
+      const existing = parent?.closest(command);
+      if (existing) existing.replaceWith(...existing.childNodes);
+      else {
+        const element = document.createElement(command);
+        if (command === 'code') element.className = 'inline-code';
+        element.append(range.extractContents());
+        range.insertNode(element);
+      }
+    } else if (command === 'removeFormat') {
+      document.execCommand('removeFormat');
+      document.execCommand('unlink');
+      for (const tag of ['mark', 'code']) {
+        const wrapper = parent?.closest(tag);
+        if (wrapper) wrapper.replaceWith(...wrapper.childNodes);
+      }
+    } else document.execCommand(command, false, this.url.trim());
+    editor.dispatchEvent(new Event('input', { bubbles: true }));
     this.closeOverlayEmitter.emit();
   }
 }

@@ -1,0 +1,75 @@
+<header>
+  <div class="brand" style="--brand: url('workshop/launch.svg')">
+    <span aria-hidden="true"></span>Ngx Workshop
+  </div>
+  <div class="tools">
+    <span class="tag">Ngx-Editorjs2</span>
+    <select aria-label="Workshop theme" #palette (change)="changeTheme(palette.value)">
+      @for (option of themes; track option[0]) {
+        <option [value]="option[0]" [selected]="theme() === option[0]">{{ option[1] }}</option>
+      }
+    </select>
+    <a href="https://github.com/Ba5ik7/ngx-editorjs2" target="_blank" rel="noopener"
+      >GitHub <mat-icon>north_east</mat-icon></a
+    >
+  </div>
+</header>
+<main>
+  <div class="intro">
+    <div>
+      <h1>{{ title() }}</h1>
+      <p>Select text to format it or move a block. The learner view follows your edits.</p>
+    </div>
+    <div class="art" aria-hidden="true">
+      @for (layer of artwork(); track layer.file) {
+        <span [style.inset]="layer.inset" [style.rotate]="layer.rotate">
+          <img [src]="'workshop/' + theme() + '/' + layer.file + '.svg'" alt="" />
+        </span>
+      }
+    </div>
+  </div>
+  <div class="actions">
+    <select aria-label="Load sample" #sample (change)="loadSample(sample)">
+      <option value="" disabled selected>Load sample</option>
+      @for (name of samples; track name) {
+        <option>{{ name }}</option>
+      }
+    </select>
+    <button type="button" (click)="request('Blank document')">
+      <mat-icon>delete_outline</mat-icon>Clear
+    </button>
+    @if (previous()) {
+      <button type="button" (click)="restore()"><mat-icon>undo</mat-icon>Restore previous</button>
+    }
+    <button type="button" class="download" (click)="request('download')">
+      <mat-icon>download</mat-icon>Save JSON
+    </button>
+  </div>
+  <div class="switch" role="group" aria-label="Document view">
+    <button type="button" [attr.aria-pressed]="!learner()" (click)="learner.set(false)">
+      Editor mode
+    </button>
+    <button type="button" [attr.aria-pressed]="learner()" (click)="learner.set(true)">
+      Read only
+    </button>
+  </div>
+  <div class="workspace" [class.show-learner]="learner()">
+    <section aria-labelledby="read">
+      <h2 id="read"><mat-icon>menu_book</mat-icon>Read only <span class="tag">Learner</span></h2>
+      @if (empty()) {
+        <p class="empty">Start writing in editor mode to see your lesson here.</p>
+      } @else {
+        <ngx-editor-js2-viewer [blocks]="preview()" />
+      }
+    </section>
+    <section aria-labelledby="edit">
+      <h2 id="edit"><mat-icon>edit</mat-icon>Editor mode <span class="tag">Author</span></h2>
+      <ngx-editor-js2
+        [blocks]="blocks()"
+        [requestBlocks]="snapshot()"
+        (blocksRequested)="onSnapshot($event)"
+        (formChanged)="preview.set($event)"
+      />
+    </section>
+  </div>
+</main>

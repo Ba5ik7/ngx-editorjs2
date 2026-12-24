@@ -1,4 +1,3 @@
-import { MockComponent } from 'ng-mocks';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { EditorJsService } from './editor-js.service';
 import { BlockMovementService } from './block-movement.service';
@@ -21,6 +20,8 @@ describe('EditorJsService', () => {
 
   beforeEach(() => {
     blockMovementServiceMock = {
+      componentRefMap: new Map(),
+      count: () => 0,
       getNgxEditorJsBlocks: jest.fn().mockReturnValue(of([])),
       removeBlockComponent: jest.fn().mockReturnValue(of(null)),
       moveBlockComponentPosition: jest.fn().mockReturnValue(of(null)),
@@ -78,7 +79,8 @@ describe('EditorJsService', () => {
         instance: {
           formControlName: jest.fn().mockReturnValue('block1'),
           sortIndex: jest.fn().mockReturnValue(2), // Higher index (should be sorted last)
-          constructor: { name: 'BMockBlockComponent' },
+          componentInstanceName: 'MockBlockComponent',
+          savedAction: () => 'medium',
           formGroup: jest.fn().mockReturnValue({
             get: jest.fn().mockReturnValue({ value: 'data1' }),
           }),
@@ -89,7 +91,8 @@ describe('EditorJsService', () => {
         instance: {
           formControlName: jest.fn().mockReturnValue('block2'),
           sortIndex: jest.fn().mockReturnValue(1), // Lower index (should be sorted first)
-          constructor: { name: 'AMockBlockComponent' },
+          componentInstanceName: 'MockBlockComponent',
+          savedAction: () => 'medium',
           formGroup: jest.fn().mockReturnValue({
             get: jest.fn().mockReturnValue({ value: 'data2' }),
           }),
@@ -109,12 +112,14 @@ describe('EditorJsService', () => {
             blockId: 'block2', // This should be first (sortIndex = 1)
             sortIndex: 1,
             componentInstanceName: 'MockBlockComponent',
+            savedAction: 'medium',
             dataClean: 'data2',
           },
           {
             blockId: 'block1', // This should be second (sortIndex = 2)
             sortIndex: 2,
             componentInstanceName: 'MockBlockComponent',
+            savedAction: 'medium',
             dataClean: 'data1',
           },
         ]);
@@ -161,24 +166,18 @@ describe('EditorJsService', () => {
       } as ComponentRef<BlockComponent>;
 
       // Mock dependencies
-      jest
-        .spyOn(service, 'createFormGroupControl')
-        .mockReturnValue(of(mockFormControl));
-      jest
-        .spyOn(service, 'attachComponent')
-        .mockReturnValue(of(mockComponentRef));
-      jest
-        .spyOn(blockMovementServiceMock, 'updateComponentIndices')
-        .mockReturnValue(of(void 0));
+      jest.spyOn(service, 'createFormGroupControl').mockReturnValue(of(mockFormControl));
+      jest.spyOn(service, 'attachComponent').mockReturnValue(of(mockComponentRef));
+      jest.spyOn(blockMovementServiceMock, 'updateComponentIndices').mockReturnValue(of(void 0));
 
       // Act - Call the function
       service.addBlockComponent(block).subscribe(() => {
         // Assert - Verify that each method was called with the expected arguments
-        expect(service.createFormGroupControl).toHaveBeenCalledWith(block);
+        expect(service.createFormGroupControl).toHaveBeenCalledWith(block, true);
         expect(service.attachComponent).toHaveBeenCalledWith(block);
-        expect(
-          blockMovementServiceMock.updateComponentIndices
-        ).toHaveBeenCalledWith(service.ngxEditor);
+        expect(blockMovementServiceMock.updateComponentIndices).toHaveBeenCalledWith(
+          service.ngxEditor
+        );
 
         done();
       });
@@ -188,9 +187,11 @@ describe('EditorJsService', () => {
   describe('removeBlockComponent', () => {
     it('should call removeBlockComponent on blockMovementService', (done) => {
       service.removeBlockComponent(0, 'testBlock').subscribe(() => {
-        expect(
-          blockMovementServiceMock.removeBlockComponent
-        ).toHaveBeenCalledWith(ngxEditorMock, 0, false);
+        expect(blockMovementServiceMock.removeBlockComponent).toHaveBeenCalledWith(
+          ngxEditorMock,
+          0,
+          false
+        );
         done();
       });
     });
@@ -208,18 +209,16 @@ describe('EditorJsService', () => {
       jest.spyOn(ngxEditorMock, 'move').mockImplementation();
 
       // Mock updateComponentIndices to return an observable
-      jest
-        .spyOn(blockMovementServiceMock, 'updateComponentIndices')
-        .mockReturnValue(of(void 0));
+      jest.spyOn(blockMovementServiceMock, 'updateComponentIndices').mockReturnValue(of(void 0));
 
       // Act
       service.moveBlockComponentPosition(1, 2).subscribe(() => {
         // Assert
         expect(ngxEditorMock.get).toHaveBeenCalledWith(1); // Ensure get() is called with the correct index
         expect(ngxEditorMock.move).toHaveBeenCalledWith(mockViewRef, 2); // Ensure move() is called correctly
-        expect(
-          blockMovementServiceMock.updateComponentIndices
-        ).toHaveBeenCalledWith(service.ngxEditor); // Ensure indices update
+        expect(blockMovementServiceMock.updateComponentIndices).toHaveBeenCalledWith(
+          service.ngxEditor
+        ); // Ensure indices update
 
         done();
       });
@@ -231,22 +230,16 @@ describe('EditorJsService', () => {
       service
         .determineMovePositionAction(MovePositionActions.DELETE, 0, 'testBlock')
         .subscribe(() => {
-          expect(
-            blockMovementServiceMock.removeBlockComponent
-          ).toHaveBeenCalled();
+          expect(blockMovementServiceMock.removeBlockComponent).toHaveBeenCalled();
           done();
         });
     });
 
     it('should move a block when action is MOVE_UP or MOVE_DOWN', (done) => {
-      service
-        .determineMovePositionAction(MovePositionActions.UP, 1, 'testBlock')
-        .subscribe(() => {
-          expect(
-            blockMovementServiceMock.moveBlockComponentPosition
-          ).toHaveBeenCalled();
-          done();
-        });
+      service.determineMovePositionAction(MovePositionActions.UP, 1, 'testBlock').subscribe(() => {
+        expect(blockMovementServiceMock.moveBlockComponentPosition).toHaveBeenCalled();
+        done();
+      });
     });
   });
 
@@ -273,30 +266,16 @@ describe('EditorJsService', () => {
       );
 
       // Spy on removeBlockComponent to track call order and return correct type
-      const removeBlockSpy = jest
-        .spyOn(service, 'removeBlockComponent')
-        .mockReturnValue(of([true, void 0] as [boolean, void])); // ✅ Correct tuple type
+      const removeBlockSpy = jest.spyOn(service, 'removeBlockComponent').mockReturnValue(of(true));
 
       // Spy on updateComponentIndices
-      jest
-        .spyOn(blockMovementServiceMock, 'updateComponentIndices')
-        .mockReturnValue(of(void 0));
+      jest.spyOn(blockMovementServiceMock, 'updateComponentIndices').mockReturnValue(of(void 0));
 
       // Act
       service.clearBlocks().subscribe(() => {
-        // Assert - Ensure sorting is correct and removeBlockComponent is called in order
-        expect(removeBlockSpy).toHaveBeenNthCalledWith(
-          1,
-          1 + 1, // Lower index (1) first, so we expect removeBlockComponent(2, "block1", true)
-          'block1',
-          true
-        );
-        expect(removeBlockSpy).toHaveBeenNthCalledWith(
-          2,
-          2 + 1, // Higher index (2) second, so we expect removeBlockComponent(3, "block2", true)
-          'block2',
-          true
-        );
+        // Removing from the end keeps the remaining view indices stable.
+        expect(removeBlockSpy).toHaveBeenNthCalledWith(1, 3, 'block2', true);
+        expect(removeBlockSpy).toHaveBeenNthCalledWith(2, 2, 'block1', true);
 
         // Ensure final cleanup methods are called
         expect(blockMovementServiceMock.clearComponentRefs).toHaveBeenCalled();
@@ -315,14 +294,13 @@ describe('EditorJsService', () => {
       };
 
       const mockComponentRef = {
+        location: { nativeElement: document.createElement('div') },
         instance: mockComponentInstance,
         setInput: jest.fn(), // Spy on setInput
       } as unknown as ComponentRef<BlockComponent>;
 
       // Mock ngxEditor.createComponent to return mockComponentRef
-      jest
-        .spyOn(ngxEditorMock, 'createComponent')
-        .mockReturnValue(mockComponentRef);
+      jest.spyOn(ngxEditorMock, 'createComponent').mockReturnValue(mockComponentRef);
 
       // Spy on blockMovementService.newComponentAttached
       jest.spyOn(blockMovementServiceMock, 'newComponentAttached');
@@ -341,33 +319,21 @@ describe('EditorJsService', () => {
       // Act
       service.attachComponent(block).subscribe((result) => {
         // Assert
-        expect(ngxEditorMock.createComponent).toHaveBeenCalledWith(
-          HeaderBlockComponent,
-          { index: 1 }
-        );
+        expect(ngxEditorMock.createComponent).toHaveBeenCalledWith(HeaderBlockComponent, {
+          index: 1,
+        });
         expect(mockComponentRef.setInput).toHaveBeenCalledWith('sortIndex', 1);
-        expect(mockComponentRef.setInput).toHaveBeenCalledWith(
-          'formGroup',
-          service.formGroup
-        );
-        expect(mockComponentRef.setInput).toHaveBeenCalledWith(
-          'formControlName',
-          'testBlock'
-        );
-        expect(mockComponentRef.setInput).toHaveBeenCalledWith(
-          'autofocus',
-          true
-        );
+        expect(mockComponentRef.setInput).toHaveBeenCalledWith('formGroup', service.formGroup);
+        expect(mockComponentRef.setInput).toHaveBeenCalledWith('formControlName', 'testBlock');
+        expect(mockComponentRef.setInput).toHaveBeenCalledWith('autofocus', true);
 
         // Verify action callback is called if savedAction is set
-        expect(mockComponentInstance.actionCallback).toHaveBeenCalledWith(
-          'mockAction'
-        );
+        expect(mockComponentInstance.actionCallback).toHaveBeenCalledWith('mockAction', false);
 
         // Verify newComponentAttached is called with the componentRef
-        expect(
-          blockMovementServiceMock.newComponentAttached
-        ).toHaveBeenCalledWith(mockComponentRef);
+        expect(blockMovementServiceMock.newComponentAttached).toHaveBeenCalledWith(
+          mockComponentRef
+        );
 
         // Ensure correct value is returned
         expect(result).toBe(mockComponentRef);
@@ -414,10 +380,9 @@ describe('EditorJsService', () => {
         expect(formControl.value).toBe('mockData');
 
         // Ensure formGroup.addControl is called with correct arguments
-        expect(formGroupMock.addControl).toHaveBeenCalledWith(
-          'testBlock',
-          formControl
-        );
+        expect(formGroupMock.addControl).toHaveBeenCalledWith('testBlock', formControl, {
+          emitEvent: true,
+        });
 
         done();
       });

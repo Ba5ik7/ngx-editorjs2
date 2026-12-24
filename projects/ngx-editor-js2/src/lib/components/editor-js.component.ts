@@ -1,11 +1,4 @@
-import {
-  Component,
-  effect,
-  inject,
-  input,
-  viewChild,
-  ViewContainerRef,
-} from '@angular/core';
+import { Component, effect, inject, input, viewChild, ViewContainerRef } from '@angular/core';
 import { EditorJsService } from '../services/editor-js.service';
 import { NgxEditorJs2Service } from '../services/ngx-editor-js2.service';
 import { NgxEditorJsBlock } from '../ngx-editor-js2.interface';
@@ -16,7 +9,7 @@ import { lastValueFrom, tap } from 'rxjs';
   selector: 'editor-js',
   imports: [CdkDropList],
   template: `
-    <div cdkDropList class="block-list" (cdkDropListDropped)="drop($event)" >
+    <div cdkDropList class="block-list" (cdkDropListDropped)="drop($event)">
       <ng-container #ngxEditor></ng-container>
     </div>
   `,
@@ -25,6 +18,9 @@ import { lastValueFrom, tap } from 'rxjs';
       :host {
         display: block;
         .block-list {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr);
+          gap: 32px;
           min-height: 60px;
         }
       }
@@ -37,8 +33,7 @@ export class EditorJsComponent {
 
   bootstrapEditorJs = input();
   blocks = input.required({
-    transform: (value: NgxEditorJsBlock[]) =>
-      this.ngxEditorJs2Service.blocksToLoad.next(value),
+    transform: (value: NgxEditorJsBlock[]) => this.ngxEditorJs2Service.blocksToLoad.next(value),
   });
 
   ngxEditor = viewChild.required('ngxEditor', { read: ViewContainerRef });
@@ -51,12 +46,9 @@ export class EditorJsComponent {
 
   drop(event: CdkDragDrop<string[]>) {
     void lastValueFrom(
-      this.editorJsService.moveBlockComponentPosition(
-        event.previousIndex,
-        event.currentIndex
-      ).pipe(
-        tap(() => this.editorJsService.formGroup.updateValueAndValidity())
-      )
+      this.editorJsService
+        .moveBlockComponentPosition(event.previousIndex, event.currentIndex)
+        .pipe(tap(() => this.editorJsService.formGroup.updateValueAndValidity()))
     );
   }
 }

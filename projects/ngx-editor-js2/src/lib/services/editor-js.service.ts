@@ -1,12 +1,9 @@
 import { inject, Injectable, Type, ViewContainerRef } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
 import {
-  combineLatest,
   defaultIfEmpty,
   filter,
   forkJoin,
-  iif,
-  lastValueFrom,
   map,
   mergeMap,
   Observable,
@@ -30,8 +27,6 @@ export class EditorJsService {
   formBuilder = inject(FormBuilder);
   blockMovementService = inject(BlockMovementService);
 
-  componentRefMap = new Map<object, unknown>();
-
   ngxEditor!: ViewContainerRef;
   formGroup = this.formBuilder.group({});
 
@@ -41,26 +36,19 @@ export class EditorJsService {
   }
 
   getBlocks$(): Observable<NgxEditorJsBlock[]> {
-    return new Observable<NgxEditorJsBlock[]>((observer) => {
-      lastValueFrom(
-        this.blockMovementService.getNgxEditorJsBlocks().pipe(
-          map((componentRefs) =>
-            componentRefs.map<NgxEditorJsBlock>(({ instance }) => ({
-              blockId: instance.formControlName(),
-              sortIndex: instance.sortIndex(),
-              componentInstanceName: instance.componentInstanceName,
-              savedAction: instance.savedAction(),
-              dataClean: instance.formGroup().get(instance.formControlName())
-                ?.value,
-            }))
-          ),
-          map((blocks) => blocks.sort((a, b) => a.sortIndex - b.sortIndex))
-        )
-      ).then((blocks) => {
-        observer.next(blocks);
-        observer.complete();
-      });
-    });
+    return this.blockMovementService.getNgxEditorJsBlocks().pipe(
+      map((refs) =>
+        refs
+          .map(({ instance }) => ({
+            blockId: instance.formControlName(),
+            sortIndex: instance.sortIndex(),
+            componentInstanceName: instance.componentInstanceName,
+            savedAction: instance.savedAction(),
+            dataClean: instance.formGroup().get(instance.formControlName())?.value,
+          }))
+          .sort((a, b) => a.sortIndex - b.sortIndex)
+      )
+    );
   }
 
   createNgxEditorJsBlockWithComponent(
@@ -90,10 +78,7 @@ export class EditorJsService {
     ]).pipe(map(() => void 0));
   }
 
-  createFormGroupControl({
-    blockId,
-    dataClean,
-  }: NgxEditorJsBlockWithComponent, emitEvent = true) {
+  createFormGroupControl({ blockId, dataClean }: NgxEditorJsBlockWithComponent, emitEvent = true) {
     return of(this.formBuilder.control(dataClean, [])).pipe(
       tap((formControl) => this.formGroup.addControl(blockId, formControl, { emitEvent }))
     );
@@ -112,8 +97,7 @@ export class EditorJsService {
           index,
         });
 
-      (componentRef.location.nativeElement as HTMLElement)
-        .classList.add('ngx-editor-js2-block');
+        (componentRef.location.nativeElement as HTMLElement).classList.add('ngx-editor-js2-block');
 
         componentRef.setInput('sortIndex', index);
         componentRef.setInput('formGroup', this.formGroup);
@@ -128,23 +112,16 @@ export class EditorJsService {
     );
   }
 
-  determineMovePositionAction(
-    action: MovePositionActions,
-    index: number,
-    formControlName: string
-  ) {
-    return iif(
-      () => action === MovePositionActions.DELETE,
-      this.removeBlockComponent(index, formControlName),
-      this.blockMovementService.moveBlockComponentPosition(
-        this.ngxEditor,
-        action,
-        index
-      )
-    ).pipe(
-      switchMap(() =>
-        this.blockMovementService.updateComponentIndices(this.ngxEditor)
-      )
+  determineMovePositionAction(action: MovePositionActions, index: number, formControlName: string) {
+    const deleting = action === MovePositionActions.DELETE;
+    const change = deleting
+      ? this.removeBlockComponent(index, formControlName)
+      : this.blockMovementService.moveBlockComponentPosition(this.ngxEditor, action, index);
+    return change.pipe(
+      tap((changed) => {
+        if (changed && !deleting) this.formGroup.updateValueAndValidity();
+      }),
+      switchMap(() => this.blockMovementService.updateComponentIndices(this.ngxEditor))
     );
   }
 
@@ -154,31 +131,24 @@ export class EditorJsService {
       tap((viewRef) => {
         this.ngxEditor.move(viewRef, currentIndex);
       }),
-      switchMap(() =>
-        this.blockMovementService.updateComponentIndices(this.ngxEditor)
-      ),
+      switchMap(() => this.blockMovementService.updateComponentIndices(this.ngxEditor)),
       defaultIfEmpty(false)
     );
   }
 
   removeBlockComponent(index: number, formControlName: string, clear = false) {
-    return combineLatest([
-      this.blockMovementService.removeBlockComponent(
-        this.ngxEditor,
-        index,
-        clear
-      ),
-      of(this.formGroup.removeControl(formControlName, { emitEvent: !clear })),
-    ]);
+    return this.blockMovementService.removeBlockComponent(this.ngxEditor, index, clear).pipe(
+      tap((removed) => {
+        if (removed) this.formGroup.removeControl(formControlName, { emitEvent: !clear });
+      })
+    );
   }
 
   clearBlocks() {
     return this.blockMovementService.getNgxEditorJsBlocks().pipe(
       filter((componentRefs) => componentRefs.length > 0),
       map((componentRefs) =>
-        componentRefs.sort(
-          (a, b) => a.instance.sortIndex() - b.instance.sortIndex()
-        )
+        componentRefs.sort((a, b) => b.instance.sortIndex() - a.instance.sortIndex())
       ),
       mergeMap((componentRefs) =>
         forkJoin(
@@ -191,9 +161,7 @@ export class EditorJsService {
           )
         )
       ),
-      switchMap(() =>
-        this.blockMovementService.updateComponentIndices(this.ngxEditor)
-      ),
+      switchMap(() => this.blockMovementService.updateComponentIndices(this.ngxEditor)),
       tap(() => {
         this.blockMovementService.clearComponentRefs();
         this.ngxEditor.clear();

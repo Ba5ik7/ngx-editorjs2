@@ -14,8 +14,19 @@ const builtInClients: NgxEditorJsBlockClients = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [NgComponentOutlet],
   styles: `
-    :host { display: block; }
-    .block-placeholder { font-size: 0.875em; }
+    :host {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 28px;
+      overflow-wrap: anywhere;
+    }
+    .block-placeholder {
+      margin: 0;
+      padding: 20px;
+      border-radius: var(--ngx-radius, 10px);
+      background: var(--ngx-color-surface-low, #eef1f8);
+      color: var(--ngx-color-muted, #45546b);
+    }
   `,
   template: `
     @for (block of orderedBlocks(); track block.key) {
@@ -37,24 +48,30 @@ export class NgxEditorJs2ViewerComponent {
 
   protected readonly orderedBlocks = computed(() => {
     const occurrences = new Map<string, number>();
-    return (this.blocks() ?? []).map((block) => {
-      const id = typeof block?.blockId === 'string' ? block.blockId : '';
-      const occurrence = occurrences.get(id) ?? 0;
-      occurrences.set(id, occurrence + 1);
+    return (this.blocks() ?? [])
+      .map((block) => {
+        const id = typeof block?.blockId === 'string' ? block.blockId : '';
+        const occurrence = occurrences.get(id) ?? 0;
+        occurrences.set(id, occurrence + 1);
 
-      return {
-        key: `${occurrence}:${id}`,
-        sortIndex: Number.isFinite(block?.sortIndex) ? block.sortIndex : Infinity,
-        componentInstanceName: block?.componentInstanceName,
-        inputs: typeof block?.dataClean === 'string' ? {
-          value: block.dataClean,
-          savedAction: typeof block.savedAction === 'string' ? block.savedAction : undefined,
-        } : null,
-      };
-    }).sort((a, b) => a.sortIndex - b.sortIndex);
+        return {
+          key: `${occurrence}:${id}`,
+          sortIndex: Number.isFinite(block?.sortIndex) ? block.sortIndex : Infinity,
+          componentInstanceName: block?.componentInstanceName,
+          inputs:
+            typeof block?.dataClean === 'string'
+              ? {
+                  value: block.dataClean,
+                  savedAction:
+                    typeof block.savedAction === 'string' ? block.savedAction : undefined,
+                }
+              : null,
+        };
+      })
+      .sort((a, b) => a.sortIndex - b.sortIndex);
   });
 
-  protected readonly clients = computed(() =>
-    new Map(Object.entries({ ...this.customClients(), ...builtInClients }))
+  protected readonly clients = computed(
+    () => new Map(Object.entries({ ...this.customClients(), ...builtInClients }))
   );
 }

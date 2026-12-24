@@ -1,6 +1,6 @@
 {
   "name": "@tmdjr/ngx-editor-js2",
-  "version": "21.0.11",
+  "version": "21.1.0",
   "schematics": "./schematics/collection.json",
   "peerDependencies": {
     "@angular/animations": "^21.1.0",
@@ -9,7 +9,9 @@
     "@angular/compiler": "^21.1.0",
     "@angular/core": "^21.1.0",
     "@angular/forms": "^21.1.0",
-    "@angular/material": "^21.1.0"
+    "@angular/material": "^21.1.0",
+    "@angular/platform-browser": "^21.1.0",
+    "rxjs": "^7.4.0"
   },
   "dependencies": {
     "tslib": "^2.3.0"

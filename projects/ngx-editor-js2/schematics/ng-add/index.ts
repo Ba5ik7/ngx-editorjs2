@@ -42,10 +42,8 @@ const optionalBlocks: Record<
     package: '@tmdjr/ngx-editor-js2-mermaidjs',
     stylePath: 'dist/ngx-editor-js2-mermaidjs',
     peers: [
-      { package: 'mermaid', version: '^11.6.0' },
-      { package: '@ctrl/ngx-codemirror' },
-      { package: '@types/codemirror' },
-      { package: 'codemirror', version: '5.65.9' },
+      { package: 'mermaid', version: '^11.7.0' },
+      { package: 'codemirror', version: '^6.0.2' },
     ],
   },
   codemirror: {
@@ -53,16 +51,14 @@ const optionalBlocks: Record<
     package: '@tmdjr/ngx-editor-js2-codemirror',
     stylePath: 'dist/ngx-editor-js2-codemirror',
     peers: [
-      { package: '@ctrl/ngx-codemirror' },
-      { package: '@types/codemirror' },
-      { package: 'codemirror', version: '5.65.9' },
+      { package: 'codemirror', version: '^6.0.2' },
     ],
   },
   mfeLoader: {
     name: 'ngx-editor-js2-mfe-loader',
     package: '@tmdjr/ngx-editor-js2-mfe-loader',
     stylePath: 'dist/ngx-editor-js2-mfe-loader',
-    peers: [{ package: '@angular-architects/module-federation' }],
+    peers: [{ package: '@angular-architects/module-federation', version: '^20.0.0' }],
   },
   blockquotes: {
     name: 'ngx-editor-js2-blockquotes',
@@ -104,7 +100,6 @@ export function ngAdd(options: any): Rule {
 
     updateStylesScss(tree, blocks, context, sourceRoot);
     updateAppConfig(tree, blocks, context, sourceRoot);
-    addCodeMirrorSetup(tree, blocks, context, sourceRoot);
 
     if (options.demo) {
   const appPath = `${sourceRoot}/app`;
@@ -231,63 +226,6 @@ function updateAppConfig(
 
   tree.overwrite(appConfigPath, content);
   context.logger.info('🚀 app.config.ts updated successfully.');
-}
-
-function addCodeMirrorSetup(
-  tree: Tree,
-  selectedBlocks: string[],
-  context: SchematicContext,
-  sourceRoot: string
-): void {
-  const needsCodeMirror = selectedBlocks.some((block) =>
-    ['codemirror', 'mermaidjs'].includes(block)
-  );
-
-  if (!needsCodeMirror) {
-    context.logger.info(
-      'CodeMirror dependencies not selected; skipping setup.'
-    );
-    return;
-  }
-
-  // const bootstrapPath = `${sourceRoot}/bootstrap.ts`; // 20 change the location and name
-  const bootstrapPath = `${sourceRoot}/main.ts`;
-  const stylesPath = `${sourceRoot}/styles.scss`;
-
-  // Update bootstrap.ts
-  if (tree.exists(bootstrapPath)) {
-    const bootstrapContent = tree.read(bootstrapPath)!.toString();
-
-    const codeMirrorImports = `
-import 'codemirror/mode/javascript/javascript';
-import 'codemirror/mode/css/css';
-import 'codemirror/mode/xml/xml';
-`;
-
-    if (!bootstrapContent.includes('CODEMIRROR Dependencies')) {
-      tree.overwrite(bootstrapPath, bootstrapContent + codeMirrorImports);
-      context.logger.info('CodeMirror imports added to bootstrap.ts');
-    }
-  } else {
-    context.logger.warn(`bootstrap.ts not found at path: ${bootstrapPath}`);
-  }
-
-  // Update styles.scss
-  if (tree.exists(stylesPath)) {
-    const stylesContent = tree.read(stylesPath)!.toString();
-
-    const codeMirrorStyles = `
-@use "codemirror/lib/codemirror";
-@use "codemirror/theme/material-palenight";
-`;
-
-    if (!stylesContent.includes('CODEMIRROR Dependencies')) {
-      tree.overwrite(stylesPath, codeMirrorStyles + stylesContent);
-      context.logger.info('CodeMirror styles added to styles.scss');
-    }
-  } else {
-    context.logger.warn(`styles.scss not found at path: ${stylesPath}`);
-  }
 }
 
 function getProjectSourceRoot(tree: Tree, projectName: string): string {

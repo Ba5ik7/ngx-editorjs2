@@ -1,0 +1,152 @@
+// Standalone demo tokens from ngx-workshop-ui/styles/_learning.scss.
+html[data-ngx-theme='academy-light'] {
+  --ngx-color-canvas: #f9f7f0;
+  --ngx-color-surface: #ffffff;
+  --ngx-color-text: #152340;
+  --ngx-color-muted: #45546b;
+  --ngx-color-primary: #2249ca;
+  --ngx-color-on-primary: #ffffff;
+  --ngx-color-action: #2249ca;
+  --ngx-color-on-action: #ffffff;
+  --ngx-color-action-hover: #163596;
+  --ngx-color-secondary: #2148bd;
+  --ngx-color-border: #dadddc;
+  --ngx-color-accent: #ffd3a8;
+  --ngx-color-mint: #dcece6;
+  --ngx-color-tint: #e4ebfc;
+  --ngx-color-band: #203fa8;
+  --ngx-color-deep: #142342;
+  --ngx-color-on-error: #ffffff;
+  --ngx-color-on-secondary: #ffffff;
+  --ngx-color-error: #ad2539;
+  --ngx-color-warning: #865000;
+  --ngx-color-success: #08664c;
+  --ngx-color-surface-high: #ffffff;
+  --ngx-color-surface-low: #eef1f8;
+  --ngx-color-surface-highest: #ffffff;
+  --ngx-color-outline: #67728a;
+}
+html[data-ngx-theme='academy-dark'] {
+  --ngx-color-canvas: #111b2e;
+  --ngx-color-surface: #1d2a42;
+  --ngx-color-text: #f6f4ec;
+  --ngx-color-muted: #bdcbe2;
+  --ngx-color-primary: #a3c3ff;
+  --ngx-color-on-primary: #102249;
+  --ngx-color-action: #a3c3ff;
+  --ngx-color-on-action: #102249;
+  --ngx-color-action-hover: #c4d8ff;
+  --ngx-color-secondary: #a9c8ff;
+  --ngx-color-border: #394c69;
+  --ngx-color-accent: #ffcc92;
+  --ngx-color-mint: #28453f;
+  --ngx-color-tint: #23385f;
+  --ngx-color-band: #263f90;
+  --ngx-color-deep: #142342;
+  --ngx-color-on-error: #142342;
+  --ngx-color-on-secondary: #152340;
+  --ngx-color-error: #ff9faf;
+  --ngx-color-warning: #ffcc80;
+  --ngx-color-success: #87e5c3;
+  --ngx-color-surface-high: #283854;
+  --ngx-color-surface-low: #18253c;
+  --ngx-color-surface-highest: #354666;
+  --ngx-color-outline: #92a4c0;
+}
+html[data-ngx-theme='rewind-light'] {
+  --ngx-color-canvas: #fff7dd;
+  --ngx-color-surface: #fffdf6;
+  --ngx-color-text: #201749;
+  --ngx-color-muted: #51496b;
+  --ngx-color-primary: #5627ca;
+  --ngx-color-on-primary: #ffffff;
+  --ngx-color-action: #ff69ae;
+  --ngx-color-on-action: #201749;
+  --ngx-color-action-hover: #ff97c8;
+  --ngx-color-secondary: #5627ca;
+  --ngx-color-border: #211745;
+  --ngx-color-accent: #ffdf42;
+  --ngx-color-mint: #6ff5d1;
+  --ngx-color-tint: #cebaff;
+  --ngx-color-band: #5633cf;
+  --ngx-color-deep: #201749;
+  --ngx-color-on-error: #ffffff;
+  --ngx-color-on-secondary: #ffffff;
+  --ngx-color-error: #a61646;
+  --ngx-color-warning: #804500;
+  --ngx-color-success: #006653;
+  --ngx-color-surface-high: #ffffff;
+  --ngx-color-surface-low: #f3edff;
+  --ngx-color-surface-highest: #ffffff;
+  --ngx-color-outline: #201749;
+}
+html[data-ngx-theme='rewind-dark'] {
+  --ngx-color-canvas: #1d153d;
+  --ngx-color-surface: #302454;
+  --ngx-color-text: #fff7de;
+  --ngx-color-muted: #d7cdeb;
+  --ngx-color-primary: #ff77b8;
+  --ngx-color-on-primary: #211744;
+  --ngx-color-action: #ff77b8;
+  --ngx-color-on-action: #211744;
+  --ngx-color-action-hover: #ffaacf;
+  --ngx-color-secondary: #6fffe2;
+  --ngx-color-border: #bfa5ff;
+  --ngx-color-accent: #ffdf42;
+  --ngx-color-mint: #65f5d1;
+  --ngx-color-tint: #bd9bff;
+  --ngx-color-band: #4721b0;
+  --ngx-color-deep: #201749;
+  --ngx-color-on-error: #201749;
+  --ngx-color-on-secondary: #201749;
+  --ngx-color-error: #ff96aa;
+  --ngx-color-warning: #ffdf42;
+  --ngx-color-success: #6ff5d1;
+  --ngx-color-surface-high: #412f67;
+  --ngx-color-surface-low: #271e48;
+  --ngx-color-surface-highest: #52417d;
+  --ngx-color-outline: #bfa5ff;
+}
+html[data-ngx-theme='academy-light'],
+html[data-ngx-theme='academy-dark'] {
+  --ngx-font-body: 'Inter', system-ui, sans-serif;
+  --ngx-font-heading: 'DM Serif Display', Georgia, serif;
+  --ngx-label-weight: 600;
+  --ngx-radius: 10px;
+  --ngx-filter-radius: 24px;
+  --ngx-rule-width: 1px;
+  --ngx-depth: none;
+}
+html[data-ngx-theme='rewind-light'],
+html[data-ngx-theme='rewind-dark'] {
+  --ngx-font-body: 'Space Grotesk', system-ui, sans-serif;
+  --ngx-font-heading: 'Archivo Black', system-ui, sans-serif;
+  --ngx-label-weight: 700;
+  --ngx-radius: 4px;
+  --ngx-filter-radius: var(--ngx-radius);
+  --ngx-rule-width: 2px;
+  --ngx-action-border: 2px solid var(--ngx-color-deep);
+  --ngx-depth: 3px 3px 0 var(--ngx-shadow-ink, #1e1744);
+}
+html[data-ngx-theme='rewind-dark'] {
+  --ngx-shadow-ink: #090621;
+}
+
+html[data-ngx-theme='academy-light'],
+html[data-ngx-theme='academy-dark'],
+html[data-ngx-theme='rewind-light'],
+html[data-ngx-theme='rewind-dark'] {
+  --ngx-color-danger: var(--ngx-color-error);
+  --ngx-color-on-danger: var(--ngx-color-on-error);
+  --ngx-color-violet: var(--ngx-color-secondary);
+  --ngx-font-mono: 'IBM Plex Mono', monospace;
+  --ngx-font-label: var(--ngx-label-weight) 15px/20px var(--ngx-font-body);
+  --ngx-code-font: var(--ngx-font-mono);
+  --ngx-background-pattern-display: block;
+  --ngx-background-lattice-display: none;
+  --ngx-background-opacity: 0.14;
+  --ngx-grid-color: transparent;
+  --ngx-scanline-opacity: 0;
+  --ngx-glow: none;
+  --ngx-overlay-backdrop-color: var(--ngx-color-deep);
+}

@@ -1,12 +1,9 @@
 .ngx-editor-js2-block.cdk-drag-preview {
   overflow: visible;
-  color: var(--mat-sys-on-secondary-container);
-  background-color: var(--mat-sys-secondary-container);
-  border-radius: var(
-    --mat-card-outlined-container-shape,
-    var(--mat-sys-corner-medium)
-  );
-  box-shadow: var(--mat-sys-level4);
+  color: var(--ngx-color-text, #152340);
+  background-color: var(--ngx-color-surface, #fff);
+  border-radius: var(--mat-card-outlined-container-shape, var(--mat-sys-corner-medium));
+  box-shadow: var(--ngx-depth, 0 6px 18px #15234024);
 }
 
 .ngx-editor-js2-block.cdk-drag-placeholder {
@@ -18,20 +15,6 @@
 }
 
 .ngx-editor-js2-block.cdk-drag-preview,
-.block-list.cdk-drop-list-dragging
-  .ngx-editor-js2-block:not(.cdk-drag-placeholder) {
+.block-list.cdk-drop-list-dragging .ngx-editor-js2-block:not(.cdk-drag-placeholder) {
   transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
-}
-
-paragraph-block.cdk-drag-preview {
-  & *:not(toolbar, ul) {
-    margin: 0 !important;
-  }
-  p {
-    ul {
-
-      padding-left: 40px !important;
-      margin: 1em 0 !important;
-    }
-  }
 }

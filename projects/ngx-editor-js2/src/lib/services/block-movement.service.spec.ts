@@ -21,7 +21,7 @@ describe('BlockMovementService', () => {
 
     // Mock ComponentRef
     mockComponentRef = {
-      instance: {},
+      instance: { formControlName: () => 'block1' },
       hostView: { mockIndex: 1 },
       setInput: jest.fn(),
     } as unknown as ComponentRef<BlockComponent>;
@@ -29,14 +29,14 @@ describe('BlockMovementService', () => {
 
   // ✅ 1. clearComponentRefs()
   it('should clear all component refs', () => {
-    service.componentRefMap.set(mockComponentRef.instance, mockComponentRef);
+    service.newComponentAttached(mockComponentRef);
     service.clearComponentRefs();
     expect(service.componentRefMap.size).toBe(0);
   });
 
   // ✅ 2. getNgxEditorJsBlocks()
   it('should return all component refs', (done) => {
-    service.componentRefMap.set(mockComponentRef.instance, mockComponentRef);
+    service.newComponentAttached(mockComponentRef);
 
     service.getNgxEditorJsBlocks().subscribe((blocks) => {
       expect(blocks).toEqual([mockComponentRef]);
@@ -47,12 +47,12 @@ describe('BlockMovementService', () => {
   // ✅ 3. newComponentAttached()
   it('should add a component ref to componentRefMap', () => {
     service.newComponentAttached(mockComponentRef);
-    expect(service.componentRefMap.has(mockComponentRef.instance)).toBe(true);
+    expect(service.componentRefMap.has('block1')).toBe(true);
   });
 
   // ✅ 4. updateComponentIndices()
   it('should update component sort indices', (done) => {
-    service.componentRefMap.set(mockComponentRef.instance, mockComponentRef);
+    service.newComponentAttached(mockComponentRef);
 
     service.updateComponentIndices(ngxEditorMock).subscribe(() => {
       expect(mockComponentRef.setInput).toHaveBeenCalledWith('sortIndex', 1);
@@ -62,8 +62,7 @@ describe('BlockMovementService', () => {
 
   // ✅ 5. moveBlockComponentPosition()
   it('should move a block up when MovePositionActions.UP is used', (done) => {
-    service.componentRefMap.set(mockComponentRef.instance, mockComponentRef);
-    jest.spyOn(ngxEditorMock, 'length', 'get').mockReturnValue(3);
+    service.newComponentAttached(mockComponentRef);
 
     service.moveBlockComponentPosition(ngxEditorMock, MovePositionActions.UP, 2).subscribe(() => {
       expect(ngxEditorMock.move).toHaveBeenCalledWith(mockComponentRef.hostView, 0);
@@ -74,10 +73,9 @@ describe('BlockMovementService', () => {
   });
 
   it('should move a block down when MovePositionActions.DOWN is used', (done) => {
-    service.componentRefMap.set(mockComponentRef.instance, mockComponentRef);
-    jest.spyOn(ngxEditorMock, 'length', 'get').mockReturnValue(3);
+    service.newComponentAttached(mockComponentRef);
 
-    service.moveBlockComponentPosition(ngxEditorMock, MovePositionActions.DOWN, 1).subscribe(() => {
+    service.moveBlockComponentPosition(ngxEditorMock, MovePositionActions.DOWN, 2).subscribe(() => {
       expect(ngxEditorMock.move).toHaveBeenCalledWith(mockComponentRef.hostView, 2);
       expect(mockComponentRef.setInput).toHaveBeenCalledWith('sortIndex', 2);
       expect(mockComponentRef.setInput).toHaveBeenCalledWith('autofocus', true);
@@ -87,17 +85,22 @@ describe('BlockMovementService', () => {
 
   // ✅ 6. removeBlockComponent()
   it('should remove a block component from ngxEditor and componentRefMap', (done) => {
-    service.componentRefMap.set(mockComponentRef.instance, mockComponentRef);
+    service.newComponentAttached(mockComponentRef);
 
+    service.newComponentAttached({
+      ...mockComponentRef,
+      instance: { ...mockComponentRef.instance, formControlName: () => 'block2' },
+      hostView: { mockIndex: 0 },
+    } as unknown as ComponentRef<BlockComponent>);
     service.removeBlockComponent(ngxEditorMock, 2, false).subscribe(() => {
-      expect(service.componentRefMap.has(mockComponentRef.instance)).toBe(false);
+      expect(service.componentRefMap.has('block1')).toBe(false);
       expect(ngxEditorMock.remove).toHaveBeenCalledWith(1);
       done();
     });
   });
 
   it('should not remove the last component if clear is false', (done) => {
-    service.componentRefMap.set(mockComponentRef.instance, mockComponentRef);
+    service.newComponentAttached(mockComponentRef);
 
     service.removeBlockComponent(ngxEditorMock, 2, false).subscribe((result) => {
       expect(result).toBe(false);

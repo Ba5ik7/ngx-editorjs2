@@ -259,13 +259,9 @@ Build the library:
 npm run build-ngx-editor-js2
 ```
 
-Run the development server:
-If you want to live reload the library, run the following commands in succession:
+Start the [demo](http://localhost:4200) with `npm run watch-demo`. To rebuild the library on source changes, run `npm run ngx-editor-js2:watch:postbuild` in a separate terminal.
 
-```sh
-npm run watch-ngx-editor-js2 // Important to run 1st
-npm run start-demo
-```
+Choose Academy or Rewind in light or dark mode. Edit the lesson beside the learner view, or switch views on a smaller screen. **Load sample** opens another example. **Restore previous** recovers the last document after loading or clearing. **Save JSON** downloads the current blocks as `lesson.json`. Only the theme preference persists across reloads.
 
 *Custom Block development should be done in the [Ngx-Editor-Js2-Blocks](https://github.com/Ba5ik7/ngx-editor-js2-blocks) MonoRepo.*
 
